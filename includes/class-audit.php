@@ -29,6 +29,13 @@ final class Audit {
 	}
 
 	/**
+	 * Escaped table identifier for SQL.
+	 */
+	private function table_sql(): string {
+		return '`' . esc_sql( $this->table() ) . '`';
+	}
+
+	/**
 	 * @param array<string, mixed> $row Audit row.
 	 * @return int
 	 */
@@ -64,10 +71,10 @@ final class Audit {
 	 */
 	public function get( int $id ) {
 		global $wpdb;
-		$table = esc_sql( $this->table() );
+		$sql = 'SELECT * FROM ' . $this->table_sql() . ' WHERE id = %d';
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- table from $wpdb->prefix + fixed suffix.
-		$row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM `{$table}` WHERE id = %d", $id ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- table identifier concatenated after esc_sql.
+		$row = $wpdb->get_row( $wpdb->prepare( $sql, $id ) );
 		return $row ?: null;
 	}
 
@@ -79,16 +86,10 @@ final class Audit {
 		global $wpdb;
 		$limit  = isset( $args['limit'] ) ? max( 1, (int) $args['limit'] ) : 50;
 		$offset = isset( $args['offset'] ) ? max( 0, (int) $args['offset'] ) : 0;
-		$table  = esc_sql( $this->table() );
+		$sql    = 'SELECT * FROM ' . $this->table_sql() . ' ORDER BY created_at DESC LIMIT %d OFFSET %d';
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- table from $wpdb->prefix + fixed suffix.
-		$results = $wpdb->get_results(
-			$wpdb->prepare(
-				"SELECT * FROM `{$table}` ORDER BY created_at DESC LIMIT %d OFFSET %d",
-				$limit,
-				$offset
-			)
-		);
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- table identifier concatenated after esc_sql.
+		$results = $wpdb->get_results( $wpdb->prepare( $sql, $limit, $offset ) );
 
 		return is_array( $results ) ? $results : array();
 	}
@@ -121,20 +122,16 @@ final class Audit {
 		}
 		$days = max( 1, $days );
 
-		$cutoff = gmdate( 'Y-m-d H:i:s', time() - ( $days * DAY_IN_SECONDS ) );
-		$audit  = esc_sql( $this->table() );
-		$queue  = esc_sql( $wpdb->prefix . 'aag_queue' );
+		$cutoff     = gmdate( 'Y-m-d H:i:s', time() - ( $days * DAY_IN_SECONDS ) );
+		$audit_sql  = $this->table_sql();
+		$queue_sql  = '`' . esc_sql( $wpdb->prefix . 'aag_queue' ) . '`';
+		$delete_a   = 'DELETE FROM ' . $audit_sql . ' WHERE created_at < %s';
+		$delete_q   = 'DELETE FROM ' . $queue_sql . ' WHERE status != %s AND created_at < %s';
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- table from $wpdb->prefix + fixed suffix.
-		$wpdb->query( $wpdb->prepare( "DELETE FROM `{$audit}` WHERE created_at < %s", $cutoff ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- table identifier concatenated after esc_sql.
+		$wpdb->query( $wpdb->prepare( $delete_a, $cutoff ) );
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- table from $wpdb->prefix + fixed suffix.
-		$wpdb->query(
-			$wpdb->prepare(
-				"DELETE FROM `{$queue}` WHERE status != %s AND created_at < %s",
-				'pending',
-				$cutoff
-			)
-		);
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- table identifier concatenated after esc_sql.
+		$wpdb->query( $wpdb->prepare( $delete_q, 'pending', $cutoff ) );
 	}
 }
