@@ -170,6 +170,6 @@ final class Settings {
 		 *
 		 * @param bool $is_pro Whether Pro is unlocked.
 		 */
-		return (bool) apply_filters( 'aag_is_pro', '' !== trim( $key ) );
+		return (bool) apply_filters( 'ai_action_guard_is_pro', '' !== trim( $key ) );
 	}
 }
