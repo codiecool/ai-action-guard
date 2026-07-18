@@ -23,13 +23,6 @@ final class Queue {
 	}
 
 	/**
-	 * Escaped table identifier for SQL.
-	 */
-	private function table_sql(): string {
-		return '`' . esc_sql( $this->table() ) . '`';
-	}
-
-	/**
 	 * Insert a pending action.
 	 *
 	 * @param array<string, mixed> $row Row data.
@@ -66,10 +59,14 @@ final class Queue {
 	 */
 	public function get( int $id ) {
 		global $wpdb;
-		$sql = 'SELECT * FROM ' . $this->table_sql() . ' WHERE id = %d';
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- table identifier concatenated after esc_sql.
-		$row = $wpdb->get_row( $wpdb->prepare( $sql, $id ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- {$wpdb->prefix} is the WP-safe table prefix pattern.
+		$row = $wpdb->get_row(
+			$wpdb->prepare(
+				"SELECT * FROM {$wpdb->prefix}aag_queue WHERE id = %d",
+				$id
+			)
+		);
 		return $row ?: null;
 	}
 
@@ -83,10 +80,16 @@ final class Queue {
 		$status = isset( $args['status'] ) ? sanitize_key( (string) $args['status'] ) : 'pending';
 		$limit  = isset( $args['limit'] ) ? max( 1, (int) $args['limit'] ) : 50;
 		$offset = isset( $args['offset'] ) ? max( 0, (int) $args['offset'] ) : 0;
-		$sql    = 'SELECT * FROM ' . $this->table_sql() . ' WHERE status = %s ORDER BY created_at DESC LIMIT %d OFFSET %d';
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- table identifier concatenated after esc_sql.
-		$results = $wpdb->get_results( $wpdb->prepare( $sql, $status, $limit, $offset ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- {$wpdb->prefix} is the WP-safe table prefix pattern.
+		$results = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT * FROM {$wpdb->prefix}aag_queue WHERE status = %s ORDER BY created_at DESC LIMIT %d OFFSET %d",
+				$status,
+				$limit,
+				$offset
+			)
+		);
 
 		return is_array( $results ) ? $results : array();
 	}
@@ -96,10 +99,14 @@ final class Queue {
 	 */
 	public function count( string $status = 'pending' ): int {
 		global $wpdb;
-		$sql = 'SELECT COUNT(*) FROM ' . $this->table_sql() . ' WHERE status = %s';
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- table identifier concatenated after esc_sql.
-		return (int) $wpdb->get_var( $wpdb->prepare( $sql, sanitize_key( $status ) ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- {$wpdb->prefix} is the WP-safe table prefix pattern.
+		return (int) $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT COUNT(*) FROM {$wpdb->prefix}aag_queue WHERE status = %s",
+				sanitize_key( $status )
+			)
+		);
 	}
 
 	/**
