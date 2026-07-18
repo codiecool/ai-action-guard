@@ -21,7 +21,7 @@ WordPress plugin: human-approval queue + audit log + undo for AI/MCP agent write
 - [Screenshot capture](docs/SCREENSHOTS.md)
 - [WordPress.org checklist](docs/WPORG-CHECKLIST.md)
 - [Demo video script](docs/DEMO-VIDEO-SCRIPT.md)
-- [Product spec](PRODUCT.md)
+- [Product spec](docs/PRODUCT.md)
 - Landing page: open [landing/index.html](landing/index.html)
 
 ## Preflight

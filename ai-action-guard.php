@@ -3,7 +3,7 @@
  * Plugin Name:       AI Action Guard
  * Plugin URI:        https://github.com/ai-action-guard/ai-action-guard
  * Description:       Human-approval queue, audit log, and undo for AI/MCP agent writes on WordPress.
- * Version:           0.2.1
+ * Version:           0.2.2
  * Requires at least: 6.4
  * Requires PHP:      8.0
  * Author:            AI Action Guard
@@ -18,7 +18,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'AAG_VERSION', '0.2.1' );
+define( 'AAG_VERSION', '0.2.2' );
 define( 'AAG_PLUGIN_FILE', __FILE__ );
 define( 'AAG_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'AAG_PLUGIN_URL', plugin_dir_url( __FILE__ ) );

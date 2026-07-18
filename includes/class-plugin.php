@@ -65,8 +65,6 @@ final class Plugin {
 	 * Wire components.
 	 */
 	public function init(): void {
-		load_plugin_textdomain( 'ai-action-guard', false, dirname( plugin_basename( AAG_PLUGIN_FILE ) ) . '/languages' );
-
 		if ( version_compare( (string) get_option( 'aag_db_version', '0' ), AAG_DB_VERSION, '<' ) ) {
 			Activator::ensure_ai_role();
 			update_option( 'aag_db_version', AAG_DB_VERSION );

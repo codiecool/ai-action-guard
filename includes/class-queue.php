@@ -15,7 +15,7 @@ defined( 'ABSPATH' ) || exit;
 final class Queue {
 
 	/**
-	 * Table name.
+	 * Table name (prefixed).
 	 */
 	public function table(): string {
 		global $wpdb;
@@ -31,6 +31,7 @@ final class Queue {
 	public function enqueue( array $row ): int {
 		global $wpdb;
 
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- custom queue table.
 		$wpdb->insert(
 			$this->table(),
 			array(
@@ -58,7 +59,10 @@ final class Queue {
 	 */
 	public function get( int $id ) {
 		global $wpdb;
-		$row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$this->table()} WHERE id = %d", $id ) );
+		$table = $this->table();
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from $wpdb->prefix.
+		$row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE id = %d", $id ) );
 		return $row ?: null;
 	}
 
@@ -72,15 +76,18 @@ final class Queue {
 		$status = isset( $args['status'] ) ? sanitize_key( (string) $args['status'] ) : 'pending';
 		$limit  = isset( $args['limit'] ) ? max( 1, (int) $args['limit'] ) : 50;
 		$offset = isset( $args['offset'] ) ? max( 0, (int) $args['offset'] ) : 0;
+		$table  = $this->table();
 
-		$sql = $wpdb->prepare(
-			"SELECT * FROM {$this->table()} WHERE status = %s ORDER BY created_at DESC LIMIT %d OFFSET %d",
-			$status,
-			$limit,
-			$offset
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from $wpdb->prefix.
+		$results = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT * FROM {$table} WHERE status = %s ORDER BY created_at DESC LIMIT %d OFFSET %d",
+				$status,
+				$limit,
+				$offset
+			)
 		);
 
-		$results = $wpdb->get_results( $sql );
 		return is_array( $results ) ? $results : array();
 	}
 
@@ -89,8 +96,14 @@ final class Queue {
 	 */
 	public function count( string $status = 'pending' ): int {
 		global $wpdb;
+		$table = $this->table();
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from $wpdb->prefix.
 		return (int) $wpdb->get_var(
-			$wpdb->prepare( "SELECT COUNT(*) FROM {$this->table()} WHERE status = %s", sanitize_key( $status ) )
+			$wpdb->prepare(
+				"SELECT COUNT(*) FROM {$table} WHERE status = %s",
+				sanitize_key( $status )
+			)
 		);
 	}
 
@@ -99,6 +112,8 @@ final class Queue {
 	 */
 	public function mark_decided( int $id, string $status, int $decided_by ): bool {
 		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom queue table.
 		$ok = $wpdb->update(
 			$this->table(),
 			array(

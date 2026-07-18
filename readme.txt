@@ -1,10 +1,10 @@
 === AI Action Guard ===
 Contributors: aiactionguard
-Tags: ai, mcp, security, audit, approval, governance, agents, undo
+Tags: ai, mcp, security, audit, approval
 Requires at least: 6.4
-Tested up to: 6.8
+Tested up to: 7.0
 Requires PHP: 8.0
-Stable tag: 0.2.1
+Stable tag: 0.2.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -65,6 +65,10 @@ Enter a license key under **AI Action Guard → Settings**. (While building, any
 4. First-run setup checklist for AI Agent users
 
 == Changelog ==
+
+= 0.2.2 =
+* Plugin Check ERROR fixes: Tested up to 7.0, SQL prepare usage, CSV export without fclose, remove CLI bin from plugin package
+* Limit readme tags to 5; add languages folder; drop manual load_plugin_textdomain
 
 = 0.2.1 =
 * Hardening for Plugin Check / wordpress.org: LICENSE, sanitization, uninstall cleanup, distignore

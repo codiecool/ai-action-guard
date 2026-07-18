@@ -12,25 +12,25 @@ global $wpdb;
 delete_option( 'aag_settings' );
 delete_option( 'aag_db_version' );
 
-$queue = $wpdb->prefix . 'aag_queue';
-$audit = $wpdb->prefix . 'aag_audit';
+$aag_queue = $wpdb->prefix . 'aag_queue';
+$aag_audit = $wpdb->prefix . 'aag_audit';
 
-// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names from $wpdb->prefix.
-$wpdb->query( "DROP TABLE IF EXISTS {$queue}" );
-// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-$wpdb->query( "DROP TABLE IF EXISTS {$audit}" );
+// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- uninstall drops plugin tables only.
+$wpdb->query( "DROP TABLE IF EXISTS {$aag_queue}" );
+// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- uninstall drops plugin tables only.
+$wpdb->query( "DROP TABLE IF EXISTS {$aag_audit}" );
 
 remove_role( 'aag_ai_agent' );
 
-foreach ( array( 'aag_daily_cleanup', 'aag_daily_digest' ) as $hook ) {
-	$timestamp = wp_next_scheduled( $hook );
-	while ( $timestamp ) {
-		wp_unschedule_event( $timestamp, $hook );
-		$timestamp = wp_next_scheduled( $hook );
+foreach ( array( 'aag_daily_cleanup', 'aag_daily_digest' ) as $aag_hook ) {
+	$aag_timestamp = wp_next_scheduled( $aag_hook );
+	while ( $aag_timestamp ) {
+		wp_unschedule_event( $aag_timestamp, $aag_hook );
+		$aag_timestamp = wp_next_scheduled( $aag_hook );
 	}
 }
 
-// Clear any leftover user notice transients (best-effort).
+// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- cleanup notice transients on uninstall.
 $wpdb->query(
 	$wpdb->prepare(
 		"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s",

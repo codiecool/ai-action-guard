@@ -48,29 +48,43 @@ final class Export {
 		header( 'Content-Type: text/csv; charset=utf-8' );
 		header( 'Content-Disposition: attachment; filename=ai-action-guard-audit-' . gmdate( 'Y-m-d' ) . '.csv' );
 
-		$out = fopen( 'php://output', 'w' );
-		if ( false === $out ) {
-			exit;
-		}
+		$lines   = array();
+		$lines[] = self::row(
+			array( 'id', 'created_at', 'action_type', 'object_type', 'object_id', 'actor', 'title', 'undone', 'can_undo' )
+		);
 
-		fputcsv( $out, array( 'id', 'created_at', 'action_type', 'object_type', 'object_id', 'actor', 'title', 'undone', 'can_undo' ) );
 		foreach ( $items as $item ) {
-			fputcsv(
-				$out,
+			$lines[] = self::row(
 				array(
-					(int) $item->id,
+					(string) (int) $item->id,
 					(string) $item->created_at,
 					(string) $item->action_type,
 					(string) $item->object_type,
-					(int) $item->object_id,
+					(string) (int) $item->object_id,
 					(string) $item->actor_label,
 					(string) $item->title,
-					(int) $item->undone,
-					(int) $item->can_undo,
+					(string) (int) $item->undone,
+					(string) (int) $item->can_undo,
 				)
 			);
 		}
-		fclose( $out );
+
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CSV download body; cells are quoted/escaped in row().
+		echo implode( "\n", $lines );
 		exit;
+	}
+
+	/**
+	 * Build one CSV line with RFC-style quoting.
+	 *
+	 * @param list<string> $cells Cells.
+	 */
+	private static function row( array $cells ): string {
+		$out = array();
+		foreach ( $cells as $cell ) {
+			$cell  = str_replace( '"', '""', (string) $cell );
+			$out[] = '"' . $cell . '"';
+		}
+		return implode( ',', $out );
 	}
 }

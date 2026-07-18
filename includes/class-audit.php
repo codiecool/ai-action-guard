@@ -35,6 +35,7 @@ final class Audit {
 	public function log( array $row ): int {
 		global $wpdb;
 
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- custom audit table.
 		$wpdb->insert(
 			$this->table(),
 			array(
@@ -63,7 +64,10 @@ final class Audit {
 	 */
 	public function get( int $id ) {
 		global $wpdb;
-		$row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$this->table()} WHERE id = %d", $id ) );
+		$table = $this->table();
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from $wpdb->prefix.
+		$row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE id = %d", $id ) );
 		return $row ?: null;
 	}
 
@@ -75,13 +79,17 @@ final class Audit {
 		global $wpdb;
 		$limit  = isset( $args['limit'] ) ? max( 1, (int) $args['limit'] ) : 50;
 		$offset = isset( $args['offset'] ) ? max( 0, (int) $args['offset'] ) : 0;
+		$table  = $this->table();
 
-		$sql = $wpdb->prepare(
-			"SELECT * FROM {$this->table()} ORDER BY created_at DESC LIMIT %d OFFSET %d",
-			$limit,
-			$offset
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from $wpdb->prefix.
+		$results = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT * FROM {$table} ORDER BY created_at DESC LIMIT %d OFFSET %d",
+				$limit,
+				$offset
+			)
 		);
-		$results = $wpdb->get_results( $sql );
+
 		return is_array( $results ) ? $results : array();
 	}
 
@@ -90,6 +98,8 @@ final class Audit {
 	 */
 	public function mark_undone( int $id ): bool {
 		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom audit table.
 		$ok = $wpdb->update(
 			$this->table(),
 			array( 'undone' => 1, 'can_undo' => 0 ),
@@ -111,18 +121,19 @@ final class Audit {
 		}
 		$days = max( 1, $days );
 
-		$wpdb->query(
-			$wpdb->prepare(
-				"DELETE FROM {$this->table()} WHERE created_at < %s",
-				gmdate( 'Y-m-d H:i:s', time() - ( $days * DAY_IN_SECONDS ) )
-			)
-		);
+		$cutoff = gmdate( 'Y-m-d H:i:s', time() - ( $days * DAY_IN_SECONDS ) );
+		$audit  = $this->table();
+		$queue  = $wpdb->prefix . 'aag_queue';
 
-		$queue = $wpdb->prefix . 'aag_queue';
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from $wpdb->prefix.
+		$wpdb->query( $wpdb->prepare( "DELETE FROM {$audit} WHERE created_at < %s", $cutoff ) );
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from $wpdb->prefix.
 		$wpdb->query(
 			$wpdb->prepare(
-				"DELETE FROM {$queue} WHERE status != 'pending' AND created_at < %s",
-				gmdate( 'Y-m-d H:i:s', time() - ( $days * DAY_IN_SECONDS ) )
+				"DELETE FROM {$queue} WHERE status != %s AND created_at < %s",
+				'pending',
+				$cutoff
 			)
 		);
 	}

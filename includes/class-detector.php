@@ -125,6 +125,6 @@ final class Detector {
 		 *
 		 * @param bool $is_agent Whether this request is from an AI agent.
 		 */
-		return (bool) apply_filters( 'aag_is_agent_request', false );
+		return (bool) apply_filters( 'ai_action_guard_is_agent_request', false );
 	}
 }
