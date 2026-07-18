@@ -33,8 +33,8 @@ register_deactivation_hook( __FILE__, array( 'AIActionGuard\\Deactivator', 'deac
 /**
  * Bootstrap the plugin.
  */
-function aag_init(): void {
+function ai_action_guard_init(): void {
 	$plugin = AIActionGuard\Plugin::instance();
 	$plugin->init();
 }
-add_action( 'plugins_loaded', 'aag_init' );
+add_action( 'plugins_loaded', 'ai_action_guard_init' );

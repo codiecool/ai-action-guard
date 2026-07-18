@@ -10,12 +10,12 @@
 
 defined( 'ABSPATH' ) || exit;
 
-$modes = isset( $settings['modes'] ) && is_array( $settings['modes'] ) ? $settings['modes'] : array();
+$ai_action_guard_modes = isset( $settings['modes'] ) && is_array( $settings['modes'] ) ? $settings['modes'] : array();
 ?>
 <div class="wrap aag-wrap">
 	<h1><?php echo esc_html__( 'AI Action Guard Settings', 'ai-action-guard' ); ?></h1>
 
-	<?php if ( ! empty( $_GET['aag_done'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended ?>
+	<?php if ( ! empty( $_GET['aag_done'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only admin flash flag. ?>
 		<div class="notice notice-success is-dismissible"><p><?php echo esc_html__( 'Settings saved.', 'ai-action-guard' ); ?></p></div>
 	<?php endif; ?>
 
@@ -28,23 +28,23 @@ $modes = isset( $settings['modes'] ) && is_array( $settings['modes'] ) ? $settin
 
 		<table class="form-table" role="presentation">
 			<?php
-			$families = array(
+			$ai_action_guard_families = array(
 				'draft'    => __( 'Draft create/update', 'ai-action-guard' ),
 				'publish'  => __( 'Publish / private / schedule', 'ai-action-guard' ),
 				'delete'   => __( 'Trash / delete / media delete', 'ai-action-guard' ),
 				'settings' => __( 'Watched options', 'ai-action-guard' ),
 				'roles'    => __( 'User role changes', 'ai-action-guard' ),
 			);
-			foreach ( $families as $key => $label ) :
-				$current = isset( $modes[ $key ] ) ? (string) $modes[ $key ] : 'ask';
+			foreach ( $ai_action_guard_families as $ai_action_guard_key => $ai_action_guard_label ) :
+				$ai_action_guard_current = isset( $ai_action_guard_modes[ $ai_action_guard_key ] ) ? (string) $ai_action_guard_modes[ $ai_action_guard_key ] : 'ask';
 				?>
 				<tr>
-					<th scope="row"><label for="aag-mode-<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?></label></th>
+					<th scope="row"><label for="aag-mode-<?php echo esc_attr( $ai_action_guard_key ); ?>"><?php echo esc_html( $ai_action_guard_label ); ?></label></th>
 					<td>
-						<select name="modes[<?php echo esc_attr( $key ); ?>]" id="aag-mode-<?php echo esc_attr( $key ); ?>">
-							<option value="allow" <?php selected( $current, 'allow' ); ?>><?php echo esc_html__( 'Allow', 'ai-action-guard' ); ?></option>
-							<option value="ask" <?php selected( $current, 'ask' ); ?>><?php echo esc_html__( 'Ask first', 'ai-action-guard' ); ?></option>
-							<option value="block" <?php selected( $current, 'block' ); ?>><?php echo esc_html__( 'Block', 'ai-action-guard' ); ?></option>
+						<select name="modes[<?php echo esc_attr( $ai_action_guard_key ); ?>]" id="aag-mode-<?php echo esc_attr( $ai_action_guard_key ); ?>">
+							<option value="allow" <?php selected( $ai_action_guard_current, 'allow' ); ?>><?php echo esc_html__( 'Allow', 'ai-action-guard' ); ?></option>
+							<option value="ask" <?php selected( $ai_action_guard_current, 'ask' ); ?>><?php echo esc_html__( 'Ask first', 'ai-action-guard' ); ?></option>
+							<option value="block" <?php selected( $ai_action_guard_current, 'block' ); ?>><?php echo esc_html__( 'Block', 'ai-action-guard' ); ?></option>
 						</select>
 					</td>
 				</tr>

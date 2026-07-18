@@ -20,11 +20,11 @@ defined( 'ABSPATH' ) || exit;
 	<?php endif; ?>
 	<hr class="wp-header-end" />
 
-	<?php if ( ! empty( $_GET['aag_done'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended ?>
+	<?php if ( ! empty( $_GET['aag_done'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only admin flash flag. ?>
 		<div class="notice notice-success is-dismissible"><p><?php echo esc_html__( 'Undo completed.', 'ai-action-guard' ); ?></p></div>
 	<?php endif; ?>
-	<?php if ( ! empty( $_GET['aag_error'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended ?>
-		<div class="notice notice-error"><p><?php echo esc_html( sanitize_text_field( wp_unslash( (string) $_GET['aag_error'] ) ) ); ?></p></div>
+	<?php if ( ! empty( $_GET['aag_error'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only admin flash flag. ?>
+		<div class="notice notice-error"><p><?php echo esc_html( sanitize_text_field( wp_unslash( (string) $_GET['aag_error'] ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended ?></p></div>
 	<?php endif; ?>
 
 	<p class="description">
@@ -45,22 +45,22 @@ defined( 'ABSPATH' ) || exit;
 				</tr>
 			</thead>
 			<tbody>
-				<?php foreach ( $items as $item ) : ?>
+				<?php foreach ( $items as $ai_action_guard_item ) : ?>
 					<tr>
-						<td><?php echo esc_html( (string) $item->created_at ); ?></td>
-						<td><?php echo esc_html( (string) $item->title ); ?></td>
-						<td><?php echo esc_html( (string) $item->actor_label ); ?></td>
-						<td><code><?php echo esc_html( (string) $item->action_type ); ?></code></td>
+						<td><?php echo esc_html( (string) $ai_action_guard_item->created_at ); ?></td>
+						<td><?php echo esc_html( (string) $ai_action_guard_item->title ); ?></td>
+						<td><?php echo esc_html( (string) $ai_action_guard_item->actor_label ); ?></td>
+						<td><code><?php echo esc_html( (string) $ai_action_guard_item->action_type ); ?></code></td>
 						<td>
-							<?php if ( $item->can_undo && ! $item->undone ) : ?>
+							<?php if ( $ai_action_guard_item->can_undo && ! $ai_action_guard_item->undone ) : ?>
 								<?php
-								$undo = wp_nonce_url(
-									admin_url( 'admin-post.php?action=aag_undo&id=' . (int) $item->id ),
+								$ai_action_guard_undo = wp_nonce_url(
+									admin_url( 'admin-post.php?action=aag_undo&id=' . (int) $ai_action_guard_item->id ),
 									'aag_undo'
 								);
 								?>
-								<a class="button" href="<?php echo esc_url( $undo ); ?>"><?php echo esc_html__( 'Undo', 'ai-action-guard' ); ?></a>
-							<?php elseif ( $item->undone ) : ?>
+								<a class="button" href="<?php echo esc_url( $ai_action_guard_undo ); ?>"><?php echo esc_html__( 'Undo', 'ai-action-guard' ); ?></a>
+							<?php elseif ( $ai_action_guard_item->undone ) : ?>
 								<span class="aag-badge"><?php echo esc_html__( 'Undone', 'ai-action-guard' ); ?></span>
 							<?php else : ?>
 								<span class="description"><?php echo esc_html__( 'N/A', 'ai-action-guard' ); ?></span>

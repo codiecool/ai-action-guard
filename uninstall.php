@@ -12,21 +12,22 @@ global $wpdb;
 delete_option( 'aag_settings' );
 delete_option( 'aag_db_version' );
 
-$aag_queue = $wpdb->prefix . 'aag_queue';
-$aag_audit = $wpdb->prefix . 'aag_audit';
+// Table names are built only from $wpdb->prefix + fixed suffixes.
+$ai_action_guard_queue_table = $wpdb->prefix . 'aag_queue';
+$ai_action_guard_audit_table = $wpdb->prefix . 'aag_audit';
 
-// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- uninstall drops plugin tables only.
-$wpdb->query( "DROP TABLE IF EXISTS {$aag_queue}" );
-// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- uninstall drops plugin tables only.
-$wpdb->query( "DROP TABLE IF EXISTS {$aag_audit}" );
+// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- uninstall drops this plugin's tables only.
+$wpdb->query( "DROP TABLE IF EXISTS {$ai_action_guard_queue_table}" );
+// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- uninstall drops this plugin's tables only.
+$wpdb->query( "DROP TABLE IF EXISTS {$ai_action_guard_audit_table}" );
 
 remove_role( 'aag_ai_agent' );
 
-foreach ( array( 'aag_daily_cleanup', 'aag_daily_digest' ) as $aag_hook ) {
-	$aag_timestamp = wp_next_scheduled( $aag_hook );
-	while ( $aag_timestamp ) {
-		wp_unschedule_event( $aag_timestamp, $aag_hook );
-		$aag_timestamp = wp_next_scheduled( $aag_hook );
+foreach ( array( 'aag_daily_cleanup', 'aag_daily_digest' ) as $ai_action_guard_hook ) {
+	$ai_action_guard_timestamp = wp_next_scheduled( $ai_action_guard_hook );
+	while ( $ai_action_guard_timestamp ) {
+		wp_unschedule_event( $ai_action_guard_timestamp, $ai_action_guard_hook );
+		$ai_action_guard_timestamp = wp_next_scheduled( $ai_action_guard_hook );
 	}
 }
 
