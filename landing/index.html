@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Action Guard — Approve AI changes before they go live</title>
+  <meta name="description" content="Human-approval queue, audit log, and undo for AI and MCP agents on WordPress." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,500;0,9..40,700;1,9..40,500&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #0e1a1f;
+      --paper: #f3f6f4;
+      --teal: #0f6b6b;
+      --teal-deep: #0a3d3d;
+      --sand: #d8e2dc;
+      --alert: #c45c26;
+      --white: #ffffff;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "DM Sans", system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+      line-height: 1.5;
+    }
+    a { color: var(--teal); }
+    .nav {
+      position: absolute;
+      inset: 0 0 auto;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.25rem 6vw;
+      color: var(--white);
+    }
+    .nav a { color: var(--white); text-decoration: none; font-weight: 500; opacity: 0.9; }
+    .nav a:hover { opacity: 1; }
+    .brand-mark {
+      font-family: "Fraunces", Georgia, serif;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+    }
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: grid;
+      align-items: end;
+      padding: 0 6vw 12vh;
+      color: var(--white);
+      background:
+        linear-gradient(160deg, rgba(10, 61, 61, 0.55) 0%, rgba(14, 26, 31, 0.82) 55%, rgba(14, 26, 31, 0.92) 100%),
+        radial-gradient(ellipse 80% 60% at 70% 20%, #1a8f8f 0%, transparent 55%),
+        linear-gradient(135deg, #0a3d3d 0%, #0e1a1f 48%, #143028 100%);
+      overflow: hidden;
+      animation: heroIn 0.9s ease-out both;
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: linear-gradient(to bottom, black 20%, transparent 85%);
+      animation: gridDrift 28s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes gridDrift {
+      from { transform: translateY(0); }
+      to { transform: translateY(48px); }
+    }
+    @keyframes heroIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: none; }
+    }
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: none; }
+    }
+    .hero-brand {
+      font-family: "Fraunces", Georgia, serif;
+      font-size: clamp(2.8rem, 7vw, 5.2rem);
+      line-height: 0.95;
+      letter-spacing: -0.03em;
+      margin: 0 0 0.6rem;
+      max-width: 12ch;
+      animation: rise 0.8s 0.15s ease-out both;
+    }
+    .hero h1 {
+      font-family: "DM Sans", sans-serif;
+      font-weight: 500;
+      font-size: clamp(1.15rem, 2.4vw, 1.45rem);
+      margin: 0 0 0.75rem;
+      max-width: 28ch;
+      opacity: 0.95;
+      animation: rise 0.8s 0.3s ease-out both;
+    }
+    .hero p {
+      margin: 0 0 1.75rem;
+      max-width: 36ch;
+      opacity: 0.8;
+      font-size: 1.05rem;
+      animation: rise 0.8s 0.42s ease-out both;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 1rem;
+      animation: rise 0.8s 0.55s ease-out both;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.85rem 1.35rem;
+      border-radius: 2px;
+      font-weight: 700;
+      text-decoration: none;
+      border: 1px solid transparent;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary {
+      background: var(--white);
+      color: var(--teal-deep);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--white);
+      border-color: rgba(255,255,255,0.35);
+    }
+    section {
+      padding: 5.5rem 6vw;
+    }
+    .section-title {
+      font-family: "Fraunces", Georgia, serif;
+      font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+      letter-spacing: -0.02em;
+      margin: 0 0 0.75rem;
+      max-width: 18ch;
+    }
+    .section-lead {
+      margin: 0 0 2.5rem;
+      max-width: 42ch;
+      color: #3a4a4f;
+    }
+    .how {
+      background: var(--white);
+    }
+    .steps {
+      display: grid;
+      gap: 1.5rem;
+      counter-reset: step;
+    }
+    @media (min-width: 800px) {
+      .steps { grid-template-columns: repeat(3, 1fr); gap: 2rem; }
+    }
+    .step {
+      padding-top: 0.5rem;
+      border-top: 2px solid var(--teal);
+      animation: rise 0.7s ease-out both;
+    }
+    .step:nth-child(2) { animation-delay: 0.1s; }
+    .step:nth-child(3) { animation-delay: 0.2s; }
+    .step::before {
+      counter-increment: step;
+      content: "0" counter(step);
+      display: block;
+      font-family: "Fraunces", Georgia, serif;
+      color: var(--teal);
+      font-size: 1.4rem;
+      margin-bottom: 0.5rem;
+    }
+    .step h3 {
+      margin: 0 0 0.4rem;
+      font-size: 1.15rem;
+    }
+    .step p { margin: 0; color: #3a4a4f; }
+    .pricing {
+      background:
+        linear-gradient(180deg, var(--sand) 0%, var(--paper) 100%);
+    }
+    .price-grid {
+      display: grid;
+      gap: 1.25rem;
+    }
+    @media (min-width: 720px) {
+      .price-grid { grid-template-columns: 1fr 1fr; max-width: 820px; }
+    }
+    .price {
+      background: var(--white);
+      padding: 1.75rem 1.5rem;
+      border: 1px solid #c5d2cb;
+    }
+    .price h3 {
+      margin: 0 0 0.35rem;
+      font-family: "Fraunces", Georgia, serif;
+      font-size: 1.5rem;
+    }
+    .price .amount {
+      font-size: 2rem;
+      font-weight: 700;
+      margin: 0.5rem 0 1rem;
+    }
+    .price ul {
+      margin: 0;
+      padding-left: 1.1rem;
+      color: #3a4a4f;
+    }
+    .price li { margin-bottom: 0.35rem; }
+    .price.featured {
+      border-color: var(--teal);
+      box-shadow: 0 12px 40px rgba(15, 107, 107, 0.12);
+    }
+    .footer {
+      padding: 2.5rem 6vw 3rem;
+      border-top: 1px solid #c5d2cb;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      justify-content: space-between;
+      color: #3a4a4f;
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <nav class="nav" aria-label="Primary">
+      <span class="brand-mark">AI Action Guard</span>
+      <a href="#pricing">Pricing</a>
+    </nav>
+    <div>
+      <p class="hero-brand">AI Action Guard</p>
+      <h1>Approve AI changes before they go live</h1>
+      <p>The governance layer for MCP and AI agents on WordPress — queue, audit, undo. Works beside any connector.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://wordpress.org/plugins/ai-action-guard/">Get the free plugin</a>
+        <a class="btn btn-ghost" href="#how">See how it works</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="how" id="how">
+    <h2 class="section-title">One queue between agents and your live site</h2>
+    <p class="section-lead">Connectors move bits. You keep the keys. AI Action Guard holds publish, delete, and settings changes until a human says yes.</p>
+    <div class="steps">
+      <article class="step">
+        <h3>Watch the agent</h3>
+        <p>Application Passwords, the AI Agent role, or any roles you list — flagged automatically.</p>
+      </article>
+      <article class="step">
+        <h3>Hold the write</h3>
+        <p>Publish stays draft. Deletes and settings wait in the Pending Queue with a clear before/after summary.</p>
+      </article>
+      <article class="step">
+        <h3>Approve or undo</h3>
+        <p>One click to apply. Audit log keeps history. Pro adds digests, CSV export, and shared approvers.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="pricing" id="pricing">
+    <h2 class="section-title">Simple pricing</h2>
+    <p class="section-lead">Start free on WordPress.org. Upgrade when your agency needs longer retention and digests.</p>
+    <div class="price-grid">
+      <div class="price">
+        <h3>Free</h3>
+        <p class="amount">$0</p>
+        <ul>
+          <li>Pending queue + approve/reject</li>
+          <li>Audit log + undo</li>
+          <li>7-day retention</li>
+          <li>Allow / Ask / Block modes</li>
+        </ul>
+      </div>
+      <div class="price featured">
+        <h3>Pro</h3>
+        <p class="amount">$79<span style="font-size:1rem;font-weight:500">/yr</span></p>
+        <ul>
+          <li>Daily email digests</li>
+          <li>Up to 365-day retention</li>
+          <li>CSV audit export</li>
+          <li>Role-based approvers</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <span>AI Action Guard — governance for WordPress AI</span>
+    <span>GPL-2.0-or-later · Works with any MCP plugin</span>
+  </footer>
+</body>
+</html>

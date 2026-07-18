@@ -1,0 +1,12 @@
+# Files excluded from WordPress.org plugin ZIP (if using deploy tools)
+.git
+.github
+.wordpress-org
+docs
+landing
+MVP-SPRINT.md
+PRODUCT.md
+.gitignore
+.distignore
+*.md
+!readme.txt

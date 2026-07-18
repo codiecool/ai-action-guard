@@ -1,0 +1,77 @@
+/* AI Action Guard — admin */
+.aag-wrap .aag-table {
+	margin-top: 1rem;
+}
+.aag-wrap .aag-actions {
+	white-space: nowrap;
+}
+.aag-wrap .aag-actions .button {
+	margin: 0 4px 4px 0;
+}
+.aag-wrap .aag-summary {
+	margin: 0 0 8px;
+	font-weight: 600;
+}
+.aag-wrap .aag-diff-table {
+	width: 100%;
+	border-collapse: collapse;
+	margin: 0 0 8px;
+	font-size: 12px;
+}
+.aag-wrap .aag-diff-table th,
+.aag-wrap .aag-diff-table td {
+	border: 1px solid #c3c4c7;
+	padding: 6px 8px;
+	vertical-align: top;
+	text-align: left;
+}
+.aag-wrap .aag-diff-table th {
+	background: #f0f0f1;
+}
+.aag-wrap .aag-before {
+	background: #fcf0f1;
+	color: #3c434a;
+}
+.aag-wrap .aag-after {
+	background: #edfaef;
+	color: #1e1e1e;
+}
+.aag-wrap .aag-pre {
+	max-height: 220px;
+	overflow: auto;
+	background: #1d2327;
+	color: #f0f0f1;
+	padding: 12px;
+	border-radius: 4px;
+	font-size: 12px;
+	line-height: 1.45;
+}
+.aag-wrap .aag-diff summary {
+	cursor: pointer;
+	color: #2271b1;
+}
+.aag-wrap .aag-empty {
+	background: #fff;
+	border: 1px solid #c3c4c7;
+	border-left: 4px solid #72aee6;
+	padding: 16px 20px;
+	margin-top: 1rem;
+}
+.aag-wrap .aag-badge {
+	display: inline-block;
+	padding: 2px 8px;
+	border-radius: 3px;
+	background: #dcdcde;
+	font-size: 12px;
+}
+.aag-wrap .aag-pro-locked {
+	opacity: 0.55;
+	cursor: not-allowed;
+	pointer-events: none;
+}
+.aag-settings .form-table th {
+	width: 220px;
+}
+.aag-onboarding ol {
+	margin-left: 1.25em;
+}
