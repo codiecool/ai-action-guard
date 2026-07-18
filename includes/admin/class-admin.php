@@ -183,9 +183,10 @@ final class Admin {
 		if ( ! Caps::can_review() ) {
 			return;
 		}
-		$items   = $this->audit->query( array( 'limit' => 100 ) );
-		$is_pro  = $this->settings->is_pro();
-		$export  = wp_nonce_url( admin_url( 'admin-post.php?action=aag_export_audit' ), 'aag_export_audit' );
+		$items         = $this->audit->query( array( 'limit' => 100 ) );
+		$is_pro        = $this->settings->is_pro();
+		$export        = wp_nonce_url( admin_url( 'admin-post.php?action=aag_export_audit' ), 'aag_export_audit' );
+		$pending_count = $this->queue->count( 'pending' );
 		include AAG_PLUGIN_DIR . 'includes/admin/views/audit-page.php';
 	}
 
@@ -196,8 +197,9 @@ final class Admin {
 		if ( ! Caps::can_manage_settings() ) {
 			return;
 		}
-		$settings = $this->settings->all();
-		$is_pro   = $this->settings->is_pro();
+		$settings      = $this->settings->all();
+		$is_pro        = $this->settings->is_pro();
+		$pending_count = $this->queue->count( 'pending' );
 		include AAG_PLUGIN_DIR . 'includes/admin/views/settings-page.php';
 	}
 

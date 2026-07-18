@@ -4,7 +4,7 @@ Tags: ai, mcp, security, audit, approval
 Requires at least: 6.4
 Tested up to: 7.0
 Requires PHP: 8.0
-Stable tag: 0.2.2
+Stable tag: 0.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -65,6 +65,9 @@ Enter a license key under **AI Action Guard → Settings**. (While building, any
 4. First-run setup checklist for AI Agent users
 
 == Changelog ==
+
+= 0.3.0 =
+* Modern admin UI: branded header, queue cards, segmented mode controls, refined audit table
 
 = 0.2.2 =
 * Plugin Check ERROR fixes: Tested up to 7.0, SQL prepare usage, CSV export without fclose, remove CLI bin from plugin package
