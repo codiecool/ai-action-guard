@@ -4,16 +4,17 @@ WordPress plugin: human-approval queue + audit log + undo for AI/MCP agent write
 
 | | |
 |--|--|
-| Version | 0.2.1 |
+| Version | 0.2.2 |
 | Requires | WP 6.4+, PHP 8.0+ |
 | License | GPL-2.0-or-later |
+| Repo | [github.com/codiecool/ai-action-guard](https://github.com/codiecool/ai-action-guard) |
 
 ## Quick start
 
-1. Copy/junction into `wp-content/plugins/ai-action-guard`
-2. Activate → follow welcome checklist
-3. Assign **AI Agent (watched)** role or use Application Passwords
-4. Keep Publish/Delete on **Ask first**
+1. Copy this folder into `wp-content/plugins/ai-action-guard` (or run `scripts/deploy-to-local.ps1` for Local WP)
+2. Activate → follow the welcome checklist
+3. Assign the **AI Agent (watched)** role or use Application Passwords
+4. Keep Publish / Delete on **Ask first**
 
 ## Docs
 
@@ -24,16 +25,6 @@ WordPress plugin: human-approval queue + audit log + undo for AI/MCP agent write
 - [Product spec](docs/PRODUCT.md)
 - Landing page: open [landing/index.html](landing/index.html)
 
-## Preflight
+## License
 
-```bash
-php bin/preflight.php
-```
-
-## GitHub
-
-```powershell
-cd "d:\my work\ai-action-guard"
-git remote add origin https://github.com/YOUR_USER/ai-action-guard.git
-git push -u origin main
-```
+GPL-2.0-or-later
